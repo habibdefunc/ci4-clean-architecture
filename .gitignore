@@ -1,0 +1,47 @@
+# Dependencies
+/vendor/
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# CI4 writable runtime files (keep empty .gitignore placeholders)
+/writable/cache/*
+!/writable/cache/.gitignore
+/writable/logs/*
+!/writable/logs/.gitignore
+/writable/session/*
+!/writable/session/.gitignore
+/writable/uploads/*
+!/writable/uploads/.gitignore
+/writable/debugbar/*
+!/writable/debugbar/.gitignore
+
+# Testing & build output
+/phpunit.xml
+.phpunit.result.cache
+/build/
+/coverage/
+
+# Logs
+*.log
+php_errors.log
+
+# Local tooling
+.php-version
+
+# IDE & Editors
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
