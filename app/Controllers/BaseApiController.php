@@ -48,7 +48,10 @@ abstract class BaseApiController extends BaseController
             );
         }
 
-        log_message('error', '[API] {message}', ['message' => $e->getMessage()]);
+        log_message('error', '[API] Unhandled exception: {message}', [
+            'message'   => $e->getMessage(),
+            'exception' => $e,
+        ]);
 
         return $this->respondError('Internal server error', 500);
     }

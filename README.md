@@ -1,6 +1,6 @@
 # CodeIgniter 4 Clean Architecture Template
 
-Template starter project backend CodeIgniter 4 menggunakan pola **Clean Architecture (`Controller → Service → Model`)** dengan pemisahan layer yang tegas, ringan, idiomatik CI4, dan siap pakai untuk **MySQL** maupun **PostgreSQL**.
+Template starter project backend CodeIgniter 4 menggunakan pola **Clean Architecture (`Controller → Service → Model`)** dengan pemisahan layer yang tegas, ringan, idiomatik CI4, siap pakai untuk **MySQL** maupun **PostgreSQL**, serta dilengkapi built-in **Structured JSON Logger** (`X-Request-Id` & *auto-redaction*).
 
 ## Architecture
 
@@ -8,8 +8,8 @@ Template starter project backend CodeIgniter 4 menggunakan pola **Clean Architec
 
 ### Alur Arsitektur (1–8)
 
-- **Config & DI (`app/Config`)** — Inisialisasi routing, filter, database, registrasi validation rules (`Config\Validation`), dan Dependency Injection lewat `Config\Services`.
-1. **Client / Upstream → Filter & Routes** — Request masuk melalui `app/Config/Routes.php` dan middleware di `app/Filters` (Auth/JWT, CORS, rate limit).
+- **Config & DI (`app/Config`)** — Inisialisasi routing, filter, database, structured JSON logger (`Config\Logger` / `App\Log`), registrasi validation rules (`Config\Validation`), dan Dependency Injection lewat `Config\Services`.
+1. **Client / Upstream → Filter & Routes** — Request masuk melalui `app/Config/Routes.php` dan middleware di `app/Filters` (`RequestIdFilter` untuk `X-Request-Id`, Auth/JWT, CORS, rate limit).
 2. **Filter & Routes → Controller** — Controller (`app/Controllers`) mem-parsing request, memvalidasi input melalui `app/Validation` (`$this->validateData()`), dan mengembalikan response JSON lewat `BaseApiController`.
 3. **Controller → Exceptions** — Controller menangkap domain exception melalui `handleException()` dan memetakannya ke HTTP status code JSON.
 4. **Controller → Service** — Controller memanggil layer Service (`app/Services`) yang di-inject dari `Config\Services`.
@@ -38,6 +38,7 @@ Template starter project backend CodeIgniter 4 menggunakan pola **Clean Architec
 | **Language** | PHP 8.2+ |
 | **Framework** | [CodeIgniter 4](https://codeigniter.com/) (`codeigniter4/appstarter` v4.7+) |
 | **Database** | MySQL (`MySQLi`) & PostgreSQL (`Postgre`) |
+| **Logger** | Built-in Structured JSON Logger (`App\Log\AppLogger`, `X-Request-Id`, auto-redaction) |
 | **Dependency Injection** | Built-in `Config\Services` |
 | **API Spec** | OpenAPI 3.0 (`api/api-spec.json`) |
 | **Testing** | [PHPUnit 10](https://phpunit.de/) + `FeatureTestTrait` |
@@ -56,7 +57,8 @@ ci4-clean-architecture/
 │   │   ├── Migrations/           # Migrasi database
 │   │   └── Seeds/                # Database seeders
 │   ├── Exceptions/               # Domain exceptions (400–500)
-│   ├── Filters/                  # HTTP middleware
+│   ├── Filters/                  # HTTP middleware (RequestIdFilter, Auth, CORS)
+│   ├── Log/                      # Built-in structured JSON logger (AppLogger, StructuredJsonHandler, LogContext)
 │   ├── Models/                   # Data access layer
 │   ├── Services/                 # Business logic & transaksi DB
 │   └── Validation/               # Request validation rules & custom rules
@@ -93,7 +95,7 @@ cp .env.example .env
 Copy-Item .env.example .env
 ```
 
-Lalu isi variabel `APP_NAME`, `app.baseURL`, dan koneksi database (`MySQLi` atau `Postgre`) di `.env` sesuai environment lokal Anda.
+Lalu isi variabel `APP_NAME`, `app.baseURL`, konfigurasi logger (`logger.driver`: `file` atau `stderr`, `logger.retentionDays`), dan koneksi database (`MySQLi` atau `Postgre`) di `.env` sesuai environment lokal Anda.
 
 ### 3. Database Migration
 

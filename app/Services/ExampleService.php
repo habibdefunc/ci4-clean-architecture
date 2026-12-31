@@ -5,19 +5,27 @@ namespace App\Services;
 use App\Exceptions\NotFoundException;
 use App\Models\ExampleModel;
 use Config\Services;
+use Psr\Log\LoggerInterface;
 
 class ExampleService
 {
     private ?ExampleModel $exampleModel;
+    private ?LoggerInterface $logger;
 
-    public function __construct(?ExampleModel $exampleModel = null)
+    public function __construct(?ExampleModel $exampleModel = null, ?LoggerInterface $logger = null)
     {
         $this->exampleModel = $exampleModel;
+        $this->logger       = $logger;
     }
 
     private function model(): ExampleModel
     {
         return $this->exampleModel ??= Services::exampleModel();
+    }
+
+    private function logger(): LoggerInterface
+    {
+        return $this->logger ??= Services::logger();
     }
 
     /**
@@ -79,6 +87,8 @@ class ExampleService
             'description' => $description,
         ]);
 
+        $this->logger()->info('Example created', ['example_id' => $id]);
+
         return $this->get($id);
     }
 
@@ -99,6 +109,8 @@ class ExampleService
             'description' => $description,
         ]);
 
+        $this->logger()->info('Example updated', ['example_id' => $id]);
+
         return $this->get($id);
     }
 
@@ -106,7 +118,10 @@ class ExampleService
     {
         $this->get($id);
 
-        return (bool) $this->model()->delete($id);
+        $deleted = (bool) $this->model()->delete($id);
+        $this->logger()->info('Example deleted', ['example_id' => $id]);
+
+        return $deleted;
     }
 
     private function generateUuid(): string

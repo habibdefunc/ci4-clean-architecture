@@ -2,8 +2,8 @@
 
 namespace Config;
 
+use App\Log\Handlers\StructuredJsonHandler;
 use CodeIgniter\Config\BaseConfig;
-use CodeIgniter\Log\Handlers\FileHandler;
 use CodeIgniter\Log\Handlers\HandlerInterface;
 
 class Logger extends BaseConfig
@@ -39,7 +39,7 @@ class Logger extends BaseConfig
      *
      * @var int|list<int>
      */
-    public $threshold = (ENVIRONMENT === 'production') ? 4 : 9;
+    public $threshold = (ENVIRONMENT === 'production') ? 7 : 9;
 
     /**
      * --------------------------------------------------------------------------
@@ -79,11 +79,11 @@ class Logger extends BaseConfig
     public array $handlers = [
         /*
          * --------------------------------------------------------------------
-         * File Handler
+         * Structured JSON Handler (Industry Standard NDJSON)
+         * Driver: 'file' (daily rotating + retention) or 'stderr' (Docker/K8s)
          * --------------------------------------------------------------------
          */
-        FileHandler::class => [
-            // The log levels that this handler will handle.
+        StructuredJsonHandler::class => [
             'handles' => [
                 'critical',
                 'alert',
@@ -94,31 +94,10 @@ class Logger extends BaseConfig
                 'notice',
                 'warning',
             ],
-
-            /*
-             * The default filename extension for log files.
-             * An extension of 'php' allows for protecting the log files via basic
-             * scripting, when they are to be stored under a publicly accessible directory.
-             *
-             * NOTE: Leaving it blank will default to 'log'.
-             */
-            'fileExtension' => '',
-
-            /*
-             * The file system permissions to be applied on newly created log files.
-             *
-             * IMPORTANT: This MUST be an integer (no quotes) and you MUST use octal
-             * integer notation (i.e. 0700, 0644, etc.)
-             */
+            'filePrefix'      => 'app-',
+            'fileExtension'   => 'log',
             'filePermissions' => 0644,
-
-            /*
-             * Logging Directory Path
-             *
-             * By default, logs are written to WRITEPATH . 'logs/'
-             * Specify a different destination here, if desired.
-             */
-            'path' => '',
+            'path'            => '',
         ],
 
         /*

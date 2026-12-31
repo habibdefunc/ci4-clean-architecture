@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Log\AppLogger;
 use App\Models\ExampleModel;
 use App\Services\ExampleService;
 use App\Services\HealthService;
@@ -22,6 +23,15 @@ use CodeIgniter\Config\BaseService;
  */
 class Services extends BaseService
 {
+    public static function logger(bool $getShared = true): AppLogger
+    {
+        if ($getShared) {
+            return static::getSharedInstance('logger');
+        }
+
+        return new AppLogger(config(Logger::class));
+    }
+
     public static function healthService(bool $getShared = true): HealthService
     {
         if ($getShared) {
